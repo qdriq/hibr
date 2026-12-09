@@ -24,7 +24,7 @@ async function add({name,kind,canvas}){
 }
 $('#svList').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,it=items[id];if(!it)return;
-  if(b.dataset.a==='print'){window.Printer.print(H.loadImg(it.png).then(im=>{const c=mk(im.width,im.height);c.getContext('2d').drawImage(im,0,0);return [c]}),{name:it.name})}
+  if(b.dataset.a==='print'){const im=await H.loadImg(it.png),c=mk(im.width,im.height);c.getContext('2d').drawImage(im,0,0);window.Printer.print([c],{name:it.name})}
   else if(b.dataset.a==='dl'){const im=await H.loadImg(it.png),c=mk(im.width,im.height);c.getContext('2d').drawImage(im,0,0);H.saveImages([{name:H.safeName(it.name)+'.png',blob:await H.canvasBlob(c)}])}
   else if(b.dataset.a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='متأكد؟';setTimeout(()=>{b.dataset.sure='';b.textContent='احذف'},3000);return}
     delete items[id];try{await H.idb('readwrite',s=>s.delete('item:'+id))}catch(e){}render();H.toast('انحذف')}

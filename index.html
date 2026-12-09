@@ -90,9 +90,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 <div class="card dens"><label for="density">غماق الطباعة</label><input type="range" id="density" min="1" max="5" step="1"><output id="densityO">٣</output></div>
 <div class="card how" id="howIos" hidden>
 <h3>بالآيفون الطباعة تصير كذا</h3>
-<ol id="howIosAuto" hidden><li>تجهّز اللي تبيه هني وتضغط «اطبع».</li><li>يفتح Tiny Print بروحه، والصورة صارت أول صورة بالصور.</li><li>تختارها وتطبع.</li></ol>
-<ol id="howIosSave"><li>تجهّز اللي تبيه هني وتضغط «اطبع».</li><li>تضغط «احفظ بالصور».</li><li>تفتح تطبيق Tiny Print، تختار الصورة، وتطبع.</li></ol>
-<button class="btn" id="howIosSetup" type="button" style="width:100%">خلّ «اطبع» يفتح Tiny Print بروحه</button>
+<ol><li>تجهّز اللي تبيه هني وتضغط «اطبع».</li><li>تضغط «احفظ بالصور».</li><li>تفتح تطبيق Tiny Print، تختار الصورة، وتطبع.</li></ol>
+<p class="note" style="margin:0">Apple ما تخلي المواقع تكلم الطابعة على طول، فهذي أسرع طريقة.</p>
 </div>
 <div class="card how" id="howBt" hidden>
 <h3>الطباعة من هني على طول</h3>
@@ -376,8 +375,6 @@ details.more h4{margin:14px 0 6px;font-size:16px}
 .sheet-in{width:min(560px,100%);max-height:92svh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
 @media(min-width:700px){.sheet{align-items:center}.sheet-in{border-radius:24px}}
 .sheet-in h2{margin:0;font-size:22px}
-details#scBuild{margin-top:8px}details#scBuild summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:40px;display:flex;align-items:center}.steps{margin:6px 0 0;display:grid;gap:6px;font-size:16px}.steps p{margin:0}a.btn,a.primary{text-decoration:none;color:inherit}a.btn.dark{color:#fff}
-
 .sheet-in p{margin:0}
 .sheet-in .x{position:absolute}
 .numl{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
@@ -402,25 +399,7 @@ details#scBuild{margin-top:8px}details#scBuild summary{cursor:pointer;color:var(
 <li><p>اضغط طباعة. خلاص.</p></li>
 </ol>
 <label class="chk" id="iosSplitRow"><input type="checkbox" id="iosSplit"> كل ستيكر صورة لحاله</label>
-<button class="btn" id="iosAuto" type="button" hidden>خلّ «اطبع» يفتح Tiny Print بروحه</button>
 <button class="btn" id="iosClose" type="button">سكّر</button>
-</div>
-</div>
-
-<div class="sheet" id="autoSheet" role="dialog" aria-modal="true" aria-labelledby="autoT" hidden>
-<div class="sheet-in">
-<h2 id="autoT">خلّ «اطبع» يفتح Tiny Print بروحه</h2>
-<p class="note" style="margin:0">تجهّزها مرة وحدة بس، وبعدها كل ما تضغط «اطبع» يفتح Tiny Print والصورة جاهزة أول صورة.</p>
-<ol class="numl">
-<li><div><p>حمّل تطبيق <b>Tiny Print</b> (إذا عندك تعدّى هالخطوة).</p><a class="btn" id="tpStore" target="_blank" rel="noopener" style="width:100%">حمّله من App Store</a></div></li>
-<li><div><p>أضف اختصار <b>«حبر»</b>.</p><a class="btn dark" id="scAdd" target="_blank" rel="noopener" style="width:100%" hidden>أضف الاختصار</a>
-<details id="scBuild"><summary>أو سوّه بنفسك (دقيقة)</summary>
-<div class="steps"><p><b>١.</b> افتح تطبيق <b>الاختصارات</b> واضغط <b>+</b>.</p><p><b>٢.</b> أضف <b>الحصول على الحافظة</b> (Get Clipboard).</p><p><b>٣.</b> أضف <b>حفظ في ألبوم الصور</b> (Save to Photo Album).</p><p><b>٤.</b> أضف <b>فتح التطبيق</b> (Open App) واختار <b>Tiny Print</b>.</p><p><b>٥.</b> سمّ الاختصار <b>حبر</b> بالضبط، واضغط تم.</p></div></details></div></li>
-<li><div><p>افتح <b>الإعدادات</b> ← <b>الاختصارات</b> ← <b>اللصق من التطبيقات الأخرى</b> ← <b>سماح</b>.</p><p class="note">عشان ما يسألك كل مرة.</p></div></li>
-</ol>
-<button class="primary" id="autoGo" type="button">جاهز، جرّب</button>
-<button class="btn" id="autoNo" type="button">لا، أبي أحفظ بالصور بس</button>
-<button class="btn" id="autoClose" type="button">سكّر</button>
 </div>
 </div>
 
@@ -474,14 +453,14 @@ details#scBuild{margin-top:8px}details#scBuild summary{cursor:pointer;color:var(
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="core.js?v=4"></script>
-<script src="printer.js?v=4"></script>
-<script src="lib/pdf.min.js?v=4"></script>
-<script src="pdftools.js?v=4"></script>
-<script src="docx.js?v=4"></script>
-<script src="editor.js?v=4"></script>
-<script src="saved.js?v=4"></script>
-<script src="khutba.js?v=4"></script>
+<script src="core.js?v=5"></script>
+<script src="printer.js?v=5"></script>
+<script src="lib/pdf.min.js?v=5"></script>
+<script src="pdftools.js?v=5"></script>
+<script src="docx.js?v=5"></script>
+<script src="editor.js?v=5"></script>
+<script src="saved.js?v=5"></script>
+<script src="khutba.js?v=5"></script>
 <script>{try{window.Hibr.route()}catch(e){}}</script>
 </body>
 </html>

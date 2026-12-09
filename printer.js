@@ -122,51 +122,16 @@ $('#btConnect').addEventListener('click',async()=>{const p=pending;if(await conn
 $('#btSaveInstead').addEventListener('click',()=>{const p=pending;$('#btSheet').hidden=true;if(p)openSave(p.frames,p.name)});
 $('#btClose').addEventListener('click',()=>{$('#btSheet').hidden=true;pending=null});
 
-/* iPhone, the quick way: copy the picture, then the «حبر» shortcut saves it to Photos and opens Tiny Print */
-const SC_NAME='حبر',SC_LINK=window.HIBR_SHORTCUT||'',TP_STORE='https://apps.apple.com/app/id1585952175';
-const canAuto=()=>H.isIOS&&!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);
-const autoOn=()=>canAuto()&&H.ls.get('hibr.auto',false)===true;
-function autoPrint(framesP,name){
-  const blobP=Promise.resolve(framesP).then(fs=>H.canvasBlob(fs.length>1?H.joinFrames(fs):fs[0]));
-  let item;try{item=new ClipboardItem({'image/png':blobP})}catch(e){return false}
-  navigator.clipboard.write([item]).then(()=>{H.toast('يفتح Tiny Print…');location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)})
-    .catch(async()=>{H.toast('ما قدرت أنسخ الصورة. احفظها بالصور',3500);openSave(await framesP,name)});
-  return true;
-}
-function openAuto(){
-  $('#scAdd').hidden=!SC_LINK;if(SC_LINK)$('#scAdd').href=SC_LINK;$('#scBuild').open=!SC_LINK;
-  $('#autoSheet').hidden=false;
-}
-$('#tpStore').href=TP_STORE;
-$('#autoGo').addEventListener('click',()=>{H.ls.set('hibr.auto',true);H.ls.set('hibr.autoAsked',true);$('#autoSheet').hidden=true;
-  const p=pending;pending=null;setHow();if(p)autoPrint(p.frames,p.name);else H.toast('تمام. من الحين «اطبع» يفتح Tiny Print',3500)});
-$('#autoNo').addEventListener('click',async()=>{H.ls.set('hibr.auto',false);H.ls.set('hibr.autoAsked',true);$('#autoSheet').hidden=true;
-  const p=pending;pending=null;setHow();if(p)openSave(await p.frames,p.name)});
-$('#autoClose').addEventListener('click',()=>{$('#autoSheet').hidden=true;pending=null});
-$('#iosAuto').addEventListener('click',()=>{const p=pending;$('#iosSheet').hidden=true;pending=p;openAuto()});
-$('#howIosSetup').addEventListener('click',()=>{pending=null;openAuto()});
-function setHow(){
-  const on=autoOn();$('#howIosAuto').hidden=!on;$('#howIosSave').hidden=on;$('#iosAuto').hidden=!canAuto();
-  $('#howIosSetup').textContent=on?'غيّر طريقة الطباعة':'خلّ «اطبع» يفتح Tiny Print بروحه';
-}
-
-/* frames: black/white canvases 384 wide (or a promise of them) */
+/* frames: black/white canvases 384 wide */
 async function print(frames,opts){
-  opts=opts||{};
+  opts=opts||{};if(!frames||!frames.length){H.toast('ما فيه شي ينطبع');return}
   if(busy){H.toast('فيه طباعة شغالة. انتظرها أو ألغها');return}
-  if(!connected()&&!btAvailable()&&canAuto()){
-    // must stay inside the tap, so no await before this
-    if(autoOn()){autoPrint(frames,opts.name);return}
-    if(!H.ls.get('hibr.autoAsked',false)){pending={frames:Promise.resolve(frames),name:opts.name};openAuto();return}
-  }
-  frames=await frames;
-  if(!frames||!frames.length){H.toast('ما فيه شي ينطبع');return}
   if(connected())return printNow(frames);
   if(btAvailable()){pending={frames,name:opts.name};$('#btSheet').hidden=false;$('#btConnect').focus();return}
   return openSave(frames,opts.name);
 }
 
-$('#howIos').hidden=!H.isIOS;$('#howBt').hidden=!btAvailable();setHow();
+$('#howIos').hidden=!H.isIOS;$('#howBt').hidden=!btAvailable();
 setStatus();
 window.Printer={print,connect,encodeJob,packet,crc8,rleLine,btAvailable};
 })();
