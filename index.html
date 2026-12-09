@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حِبر</title>
+<meta name="description" content="حِبر: اطبع ستيكرات وصور وخطبة الجمعة على الطابعة الحرارية الصغيرة، بسهولة.">
+<meta name="theme-color" content="#FBF7F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حِبر">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<link rel="icon" href="brand/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap">
+<style>
+/* VOICE warm, plain, friendly: anyone can use it the first time
+   IDEA a desk with paper slips: four big coloured cards, each one job
+   PICTURE the printed paper strip, always shown as it will come out
+   COLOUR warm paper ground, white cards, one Sadu red for actions, four soft tile colours
+   TYPE IBM Plex Sans Arabic, large; Amiri and Moshref Naskh for the printed words
+   LAYOUT one column, max 720px; sticky preview and sticky action bar on phones */
+:root{color-scheme:light;--bg:#FBF7F0;--card:#FFFFFF;--ink:#1E1B16;--mute:#6B6257;--line:#E9E0D3;--soft:#F4ECE0;--accent:#B3261E;--ok:#1F8A4C}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic","Geeza Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,textarea,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+:focus-visible{outline:3px solid #2C5D8F;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 0 10px}
+.top img{height:46px;width:auto;display:block}
+.top h1{margin:0;font-size:30px;line-height:1;font-weight:700}
+.chip-prn{margin-inline-start:auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:#B8AEA2;flex:none}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px rgba(31,138,76,.18)}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:1px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap;text-align:center}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.primary{min-height:56px;padding:0 22px;border-radius:16px;border:0;background:var(--accent);color:#fff;cursor:pointer;font-size:19px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.primary:disabled{opacity:.45;cursor:default}
+.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.head{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.head h2{margin:0;font-size:24px}
+.note{color:var(--mute);font-size:15px;margin:8px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+</style>
+<div class="wrap">
+<header class="top">
+<img src="brand/hibr-mark.png" alt="" width="38" height="46">
+<h1>حِبر</h1>
+<button class="chip-prn" id="prnChip" type="button"><span class="dot" id="prnDot" aria-hidden="true"></span><span id="prnName">الطابعة</span></button>
+</header>
+</div>
+
+<style>
+.home{display:grid;gap:14px;padding:6px 0 28px}
+.hello{margin:0 0 4px;font-size:20px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{position:relative;display:grid;align-content:space-between;gap:18px;min-height:156px;padding:18px;border-radius:22px;border:0;text-align:start;cursor:pointer;color:var(--ink)}
+.tile .ic{width:34px;height:34px;stroke-width:1.6}
+.tile b{font-size:21px;line-height:1.25;display:block}
+.tile span{font-size:14px;color:#4F473E;display:block;margin-top:2px}
+.t-write{background:#FCE7E3}.t-write .ic{color:#B3261E}
+.t-photo{background:#E3EEF8}.t-photo .ic{color:#2C5D8F}
+.t-khutba{background:#E7F1E4}.t-khutba .ic{color:#2F6B3A}
+.t-saved{background:#F5ECDC}.t-saved .ic{color:#8A5A1F}
+.how{display:grid;gap:8px}
+.how h3{margin:0;font-size:18px}
+.how ol{margin:0;padding-inline-start:22px;display:grid;gap:4px;color:#3D362E}
+.dens{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.dens input{accent-color:var(--accent);height:34px}
+</style>
+<main class="wrap" id="v-home">
+<section class="home">
+<p class="hello">شنو تبي تطبع اليوم؟</p>
+<div class="tiles">
+<button class="tile t-write" type="button" data-go="write"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><div><b>اكتب ستيكر</b><span>كلام بخط حلو، سدو، فضي</span></div></button>
+<button class="tile t-photo" type="button" data-go="photo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg><div><b>اطبع صورة</b><span>من الصور أو الملفات، وتكتب عليها</span></div></button>
+<button class="tile t-khutba" type="button" data-go="khutba"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 15.5h7"/></svg><div><b>خطبة الجمعة</b><span>ارفع ملف الخطبة وتنطبع ستيكرات</span></div></button>
+<button class="tile t-saved" type="button" data-go="saved"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><div><b>محفوظاتي</b><span>توقيعك وصورك، تطبعها بضغطة</span></div></button>
+</div>
+<div class="card dens"><label for="density">غماق الطباعة</label><input type="range" id="density" min="1" max="5" step="1"><output id="densityO">٣</output></div>
+<div class="card how" id="howIos" hidden>
+<h3>بالآيفون الطباعة تصير كذا</h3>
+<ol><li>تجهّز اللي تبيه هني وتضغط «اطبع».</li><li>تضغط «احفظ بالصور».</li><li>تفتح تطبيق Tiny Print، تختار الصورة، وتطبع.</li></ol>
+<p class="note" style="margin:0">Apple ما تخلي المواقع تكلم الطابعة على طول، فهذي أسرع طريقة.</p>
+</div>
+<div class="card how" id="howBt" hidden>
+<h3>الطباعة من هني على طول</h3>
+<ol><li>شغّل الطابعة وقرّبها من الجهاز.</li><li>اضغط «الطابعة» فوق، واختار اسمها (مثل X6).</li><li>جهّز اللي تبيه واضغط «اطبع».</li></ol>
+</div>
+</section>
+</main>
+
+<style>
+.prev{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;box-shadow:0 0 0 10px var(--bg)}
+.paper{display:flex;align-items:center;justify-content:center;height:min(34svh,300px);background:var(--soft);border-radius:20px;padding:12px;position:relative}
+.paper canvas{max-width:min(100%,290px);max-height:100%;width:auto;height:auto;background:#fff;box-shadow:0 1px 2px rgba(60,40,20,.12),0 8px 20px rgba(60,40,20,.12);touch-action:none;cursor:grab;image-rendering:pixelated}
+.paper .mm{position:absolute;bottom:8px;inset-inline-start:12px;font-size:13px;color:var(--mute);background:rgba(255,255,255,.8);padding:0 8px;border-radius:999px}
+.blk{padding:14px 0;border-bottom:1px solid var(--line)}
+.blk:last-of-type{border-bottom:0}
+.lbl{display:block;font-weight:700;margin:0 0 8px;font-size:17px}
+textarea{width:100%;font-size:21px;line-height:1.55;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);resize:vertical;min-height:84px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;pointer-events:none}
+.opt label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.opt input:checked+label{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:#fff}
+.opt input:focus-visible+label{outline:3px solid #2C5D8F;outline-offset:2px}
+.opt input:disabled+label{opacity:.4;cursor:default}
+.styles .opt label{flex-direction:column;min-width:86px;min-height:72px;gap:0;font-size:14px;padding:6px 12px}
+.styles .opt label i{font-style:normal;font-size:26px;line-height:1.3}
+.rng{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin-top:8px}
+.rng input{grid-column:1/-1;width:100%;height:36px;accent-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;direction:ltr;color:var(--mute);font-size:13px;margin-top:-4px}
+output{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{display:flex;align-items:center;gap:8px}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);cursor:pointer}
+details.more{border:1px solid var(--line);border-radius:18px;background:var(--card);margin-top:14px}
+details.more summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:700}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"+";font-size:24px;color:var(--mute)}
+details.more[open] summary::after{content:"−"}
+details.more .in{padding:0 16px 14px}
+details.more h4{margin:14px 0 6px;font-size:16px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick .btn{min-height:64px;border-radius:18px;flex-direction:column;gap:2px}
+.actbar{position:sticky;bottom:0;z-index:6;display:flex;gap:10px;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 78%,rgba(251,247,240,0))}
+.actbar .primary{flex:1}
+</style>
+<main class="wrap" id="v-ed" hidden>
+<div class="head"><button class="back" type="button" data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>الرئيسية</button><h2 id="edTitle">اكتب ستيكر</h2></div>
+<div class="prev"><div class="paper"><canvas id="dcv" width="384" height="320" aria-label="شكل الطباعة"></canvas><span class="mm" id="dMeta"></span></div></div>
+
+<div class="blk" id="ePhotoPick">
+<span class="lbl">الصورة</span>
+<div class="pick">
+<label class="btn" for="dPhoto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>من الصور</label>
+<label class="btn" for="dFile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>من الملفات</label>
+</div>
+<input class="vh" type="file" id="dPhoto" accept="image/*">
+<input class="vh" type="file" id="dFile" accept="image/*,application/pdf,.pdf">
+<div id="eImgOpts">
+<div class="opts" role="radiogroup" aria-label="الصورة" style="margin-top:12px">
+<span class="opt"><input type="radio" name="fit" id="fitA" value="contain" data-k="fit"><label for="fitA">الصورة كاملة</label></span>
+<span class="opt"><input type="radio" name="fit" id="fitC" value="cover" data-k="fit"><label for="fitC">تملي الستيكر</label></span>
+</div>
+<div class="opts" role="radiogroup" aria-label="الألوان" style="margin-top:8px">
+<span class="opt"><input type="radio" name="filt" id="flN" value="none" data-k="filt"><label for="flN">عادي</label></span>
+<span class="opt"><input type="radio" name="filt" id="flC" value="contrast" data-k="filt"><label for="flC">أوضح</label></span>
+<span class="opt"><input type="radio" name="filt" id="flF" value="fade" data-k="filt"><label for="flF">باهت</label></span>
+<span class="opt"><input type="radio" name="filt" id="flD" value="drama" data-k="filt"><label for="flD">قوي</label></span>
+</div>
+<label class="rng">الإضاءة <output data-o="bright"></output><input type="range" data-k="bright" min="50" max="160" step="5"></label>
+<button class="btn" id="dDropImg" type="button" style="margin-top:10px">شيل الصورة</button>
+</div>
+</div>
+
+<div class="blk">
+<label class="lbl" for="dTxt" id="eTxtLbl">الكلام</label>
+<textarea id="dTxt" data-k="text" rows="2" placeholder="اكتب هني"></textarea>
+</div>
+
+<div class="blk" id="eStyle">
+<span class="lbl">الشكل</span>
+<div class="opts styles" role="radiogroup" aria-label="شكل الكلام">
+<span class="opt"><input type="radio" name="look" id="lk1" value="naskh" data-k="look"><label for="lk1"><i style="font-family:'MoshrefNaskh',serif">حبر</i>عادي</label></span>
+<span class="opt"><input type="radio" name="look" id="lk2" value="bold" data-k="look"><label for="lk2"><i style="font-family:'Lalezar',sans-serif">حبر</i>عريض</label></span>
+<span class="opt"><input type="radio" name="look" id="lk3" value="silver" data-k="look"><label for="lk3"><i style="font-family:'MoshrefNaskh',serif;background:linear-gradient(#c8c8c8,#333);-webkit-background-clip:text;background-clip:text;color:transparent">حبر</i>فضي</label></span>
+<span class="opt"><input type="radio" name="look" id="lk4" value="sadu" data-k="look"><label for="lk4"><i style="font-family:'Lalezar',sans-serif;background:repeating-linear-gradient(0deg,#B3261E 0 4px,#1a1a1a 4px 8px,#e8dfcc 8px 10px);-webkit-background-clip:text;background-clip:text;color:transparent">حبر</i>سدو</label></span>
+<span class="opt"><input type="radio" name="look" id="lk5" value="clear" data-k="look"><label for="lk5"><i style="font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:700">حبر</i>واضح</label></span>
+</div>
+<label class="rng">حجم الكلام <output data-o="size"></output><input type="range" data-k="size" min="20" max="320"></label>
+</div>
+
+<div class="blk">
+<span class="lbl">طول الستيكر</span>
+<div class="opts" role="radiogroup" aria-label="طول الستيكر">
+<span class="opt"><input type="radio" name="len" id="ln30" value="30" data-k="len"><label for="ln30">قصير</label></span>
+<span class="opt"><input type="radio" name="len" id="ln40" value="40" data-k="len"><label for="ln40">وسط</label></span>
+<span class="opt"><input type="radio" name="len" id="ln60" value="60" data-k="len"><label for="ln60">طويل</label></span>
+<span class="opt"><input type="radio" name="len" id="lnSq" value="square" data-k="len"><label for="lnSq">مربع</label></span>
+<span class="opt"><input type="radio" name="len" id="lnAuto" value="auto" data-k="len"><label for="lnAuto">حسب الصورة</label></span>
+</div>
+</div>
+
+<details class="more">
+<summary>خيارات أكثر</summary>
+<div class="in">
+<h4>الخط</h4>
+<div class="opts" role="radiogroup" aria-label="الخط">
+<span class="opt"><input type="radio" name="font" id="fM" value="moshref" data-k="font"><label for="fM" style="font-family:'MoshrefNaskh',serif;font-size:19px">مشرف</label></span>
+<span class="opt"><input type="radio" name="font" id="fL" value="lalezar" data-k="font"><label for="fL" style="font-family:'Lalezar',sans-serif;font-size:19px">لاليزار</label></span>
+<span class="opt"><input type="radio" name="font" id="fA" value="amiri" data-k="font"><label for="fA" style="font-family:'Amiri',serif;font-size:19px">أميري</label></span>
+<span class="opt"><input type="radio" name="font" id="fP" value="plex" data-k="font"><label for="fP">بلكس</label></span>
+<span class="opt" id="fUwrap" hidden><input type="radio" name="font" id="fU" value="up" data-k="font"><label for="fU" id="fUL">خطي</label></span>
+</div>
+<div class="row" style="margin-top:8px"><label class="btn" for="dFontFile">أضف ملف خط</label><input class="vh" type="file" id="dFontFile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,application/octet-stream"></div>
+<h4>اللون</h4>
+<div class="opts" role="radiogroup" aria-label="نوع اللون">
+<span class="opt"><input type="radio" name="mode" id="mS" value="solid" data-k="mode"><label for="mS">لون واحد</label></span>
+<span class="opt"><input type="radio" name="mode" id="mG" value="grad" data-k="mode"><label for="mG">متدرج</label></span>
+<span class="opt"><input type="radio" name="mode" id="mD" value="sadu" data-k="mode"><label for="mD">سدو</label></span>
+</div>
+<div class="row" style="margin-top:8px" id="dSolid"><label class="sw">اللون <input type="color" data-k="c0"></label></div>
+<div id="dGrad"><div class="row" style="margin-top:8px"><label class="sw">من <input type="color" data-k="c1"></label><label class="sw">إلى <input type="color" data-k="c2"></label></div>
+<label class="rng">اتجاه التدرج <output data-o="ang"></output><input type="range" data-k="ang" min="0" max="360" step="5"></label></div>
+<div id="dSadu"><label class="rng">حجم نقشة السدو <output data-o="saduScale"></output><input type="range" data-k="saduScale" min="40" max="250" step="5"></label></div>
+<h4>المكان</h4>
+<label class="rng">فوق وتحت <output data-o="oy"></output><input type="range" data-k="oy" min="-45" max="45" dir="ltr"></label>
+<div class="ends"><span>فوق</span><span>تحت</span></div>
+<label class="rng">يمين ويسار <output data-o="ox"></output><input type="range" data-k="ox" min="-45" max="45" dir="ltr"></label>
+<div class="ends"><span>يسار</span><span>يمين</span></div>
+<label class="rng">المسافة بين السطور <output data-o="lh"></output><input type="range" data-k="lh" min="70" max="200" step="5"></label>
+<label class="rng">طول الستيكر بالمليمتر <output data-o="lenMM"></output><input type="range" data-k="lenMM" min="15" max="200"></label>
+<p class="note">تقدر بعد تسحب الكلام بإصبعك على المعاينة.</p>
+<h4>الصورة</h4>
+<label class="rng">التباين <output data-o="contrast"></output><input type="range" data-k="contrast" min="50" max="200" step="5"></label>
+<label class="rng">وضوح الصورة <output data-o="imgOp"></output><input type="range" data-k="imgOp" min="0" max="100"></label>
+<label class="rng">تعتيم <output data-o="dim"></output><input type="range" data-k="dim" min="0" max="85"></label>
+<h4>الطباعة</h4>
+<div class="opts" role="radiogroup" aria-label="طريقة الطباعة">
+<span class="opt"><input type="radio" name="out" id="oA" value="auto" data-k="out"><label for="oA">تلقائي</label></span>
+<span class="opt"><input type="radio" name="out" id="oT" value="text" data-k="out"><label for="oT">حاد للكلام</label></span>
+<span class="opt"><input type="radio" name="out" id="oP" value="photo" data-k="out"><label for="oP">منقط للصور</label></span>
+</div>
+<label class="chk"><input type="checkbox" data-k="sh"> ظل ورا الكلام</label>
+<button class="btn" id="dReset" type="button" style="margin-top:6px">رجّع كل شي مثل أول</button>
+</div>
+</details>
+
+<div class="actbar">
+<button class="primary" id="dPrint" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>اطبع</button>
+<button class="btn" id="dSave" type="button">احفظ</button>
+</div>
+</main>
+
+<style>
+.steps{display:grid;gap:14px;padding-bottom:10px}
+.step h3{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:10px}
+.step h3 span{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.way{position:relative}
+.way input{position:absolute;opacity:0;inset:0;pointer-events:none}
+.way label{display:grid;gap:6px;height:100%;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.way label b{font-size:18px}
+.way label small{color:var(--mute);font-size:14px;line-height:1.5}
+.way input:checked+label{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.way input:focus-visible+label{outline:3px solid #2C5D8F;outline-offset:2px}
+.warn{background:#FFF4E5;border:1px solid #F1D3A6;color:#6B4A12;border-radius:14px;padding:10px 14px;font-size:15px;margin:10px 0 0}
+#kText{min-height:160px;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:19px;line-height:1.9}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;padding:12px;border-radius:20px;background:var(--soft);max-height:62svh;overflow:auto}
+.kf{margin:0;display:grid;gap:4px;align-content:start}
+.kf canvas{width:100%;height:auto;background:#fff;box-shadow:0 1px 3px rgba(60,40,20,.18);image-rendering:pixelated}
+.kf label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:30px;cursor:pointer}
+.kf input{width:20px;height:20px;accent-color:var(--accent)}
+.busy{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px}
+</style>
+<main class="wrap" id="v-khutba" hidden>
+<div class="head"><button class="back" type="button" data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>الرئيسية</button><h2>خطبة الجمعة</h2></div>
+<div class="steps">
+<section class="card step">
+<h3><span>١</span>اختار الخطبة</h3>
+<div class="pick">
+<label class="btn" for="kFile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>ملف PDF أو صور</label>
+<label class="btn" for="kDocx"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M8 12l1.5 5 2.5-5 2.5 5 1.5-5"/></svg>ملف وورد</label>
+</div>
+<input class="vh" type="file" id="kFile" accept="application/pdf,.pdf,image/*" multiple>
+<input class="vh" type="file" id="kDocx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<button class="btn" id="kPasteBtn" type="button" style="margin-top:10px;width:100%">أو الصق نص الخطبة</button>
+<p class="note" id="kInfo">ملف الوزارة PDF يشتغل على طول.</p>
+<div id="kOrderBox" hidden>
+<p class="note" style="margin:10px 0 6px">بالورقة أكثر من صفحة. أي صفحة تبدأ؟ (شوف الأرقام تحت)</p>
+<div class="opts" role="radiogroup" aria-label="ترتيب الصفحات">
+<span class="opt"><input type="radio" name="order" id="oL" value="ltr" data-k="order"><label for="oL">اليسار أول</label></span>
+<span class="opt"><input type="radio" name="order" id="oR" value="rtl" data-k="order"><label for="oR">اليمين أول</label></span>
+</div>
+</div>
+</section>
+
+<section class="card step">
+<h3><span>٢</span>كيف تبيها؟</h3>
+<div class="ways" role="radiogroup" aria-label="طريقة الطباعة">
+<span class="way"><input type="radio" name="kmode" id="kmC" value="cut" data-k="mode"><label for="kmC"><b>نفس الملف</b><small>الخطبة مثل ما هي بالضبط، مقصوصة على مقاس الطابعة.</small></label></span>
+<span class="way"><input type="radio" name="kmode" id="kmT" value="text" data-k="mode"><label for="kmT"><b>نص كبير</b><small>نفس الكلام بخط أكبر وأوضح تختاره.</small></label></span>
+</div>
+</section>
+
+<section class="card step">
+<h3><span>٣</span>الحجم</h3>
+<div id="kCutBox">
+<div class="opts" role="radiogroup" aria-label="اتجاه القص">
+<span class="opt"><input type="radio" name="cutDir" id="kdD" value="down" data-k="cutDir"><label for="kdD">مربعات</label></span>
+<span class="opt"><input type="radio" name="cutDir" id="kdS" value="side" data-k="cutDir"><label for="kdS">بالعرض (خط أكبر)</label></span>
+</div>
+<div id="kCutMMRow"><label class="rng">طول المربع <output data-o="cutMM"></output><input type="range" data-k="cutMM" min="20" max="160" step="2"></label></div>
+<div id="kCutLinesRow"><label class="rng">كم سطر بكل ستيكر <output data-o="cutLines"></output><input type="range" data-k="cutLines" min="1" max="8"></label>
+<p class="note">بالعرض السطور تنطبع على طول الورقة. تمسك الورقة بالعرض وتقرا، والخط يطلع كبير.</p></div>
+</div>
+<div id="kTextBox">
+<textarea id="kText" dir="rtl" aria-label="نص الخطبة" placeholder="نص الخطبة يطلع هني. تقدر تصلّح أي كلمة."></textarea>
+<p class="warn" id="kGarbled" hidden>الكلام داخل هالملف مكتوب بطريقة ما تنقرا صح، فما أقدر أطلّع النص منه. اختار «نفس الملف»، أو ارفع نسخة الوورد من الخطبة، أو الصق النص.</p>
+<label class="rng">حجم الخط <output data-o="size"></output><input type="range" data-k="size" min="16" max="80"></label>
+<div class="opts" role="radiogroup" aria-label="خط الخطبة" style="margin-top:8px">
+<span class="opt"><input type="radio" name="kfont" id="kfA" value="amiri" data-k="font"><label for="kfA" style="font-family:'Amiri',serif;font-size:19px">أميري</label></span>
+<span class="opt"><input type="radio" name="kfont" id="kfM" value="moshref" data-k="font"><label for="kfM" style="font-family:'MoshrefNaskh',serif;font-size:19px">مشرف</label></span>
+<span class="opt"><input type="radio" name="kfont" id="kfN" value="noto" data-k="font"><label for="kfN" style="font-family:'Noto Naskh Arabic',serif;font-size:19px">نوتو</label></span>
+<span class="opt"><input type="radio" name="kfont" id="kfP" value="plex" data-k="font"><label for="kfP">بلكس</label></span>
+</div>
+<details class="more">
+<summary>خيارات أكثر</summary>
+<div class="in">
+<label class="rng">طول الستيكر <output data-o="lenMM"></output><input type="range" data-k="lenMM" min="25" max="200" step="5"></label>
+<label class="chk"><input type="checkbox" data-k="nocut"> شريط واحد طويل بدون تقطيع</label>
+<label class="rng">المسافة بين السطور <output data-o="lh"></output><input type="range" data-k="lh" min="120" max="300" step="5"></label>
+<label class="chk"><input type="checkbox" data-k="justify"> ضبط أطراف السطور</label>
+<label class="chk"><input type="checkbox" data-k="bold"> خط أثقل شوي (أوضح بالطباعة)</label>
+<label class="chk"><input type="checkbox" data-k="num"> رقم على كل ستيكر</label>
+<div class="row"><label class="sw">الكلام <input type="color" data-k="cb"></label><label class="sw">الآيات <input type="color" data-k="cq"></label><label class="sw">الأحاديث <input type="color" data-k="ch"></label></div>
+<p class="note">الآيات بين { }، والأحاديث بين « »، والمراجع بين [ ]. العنوان يبدأ بـ #، والكلام العريض بين ** **. والطابعة تطبع أسود بس.</p>
+</div>
+</details>
+</div>
+</section>
+
+<section>
+<p class="busy" id="kBusy" role="status" hidden></p>
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="kCount">الستيكرات تطلع هني</b><span class="row" id="kSelBox" hidden><button class="btn" id="kAll" type="button">الكل</button><button class="btn" id="kNone" type="button">ولا شي</button></span></div>
+<div class="frames" id="kFrames" aria-label="الستيكرات"></div>
+</section>
+</div>
+<div class="actbar">
+<button class="primary" id="kPrint" type="button" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg><span id="kPrintL">اطبع</span></button>
+</div>
+</main>
+
+<style>
+.sv-add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sv-add .btn{min-height:64px;border-radius:18px}
+.sv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding-bottom:28px}
+.sv{display:grid;gap:10px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}
+.sv-img{background:var(--soft);border-radius:14px;display:flex;justify-content:center;align-items:center;padding:10px;height:170px}
+.sv-img img{max-width:100%;max-height:150px;image-rendering:pixelated;background:#fff}
+.sv b{font-size:17px}
+.sv small{color:var(--mute);display:block}
+.sv-act{display:flex;gap:8px}
+.sv-act .primary{flex:1;min-height:48px;font-size:17px}
+.sv-act .btn{padding:0 14px}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:26px 16px;color:var(--mute);text-align:center}
+</style>
+<main class="wrap" id="v-saved" hidden>
+<div class="head"><button class="back" type="button" data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>الرئيسية</button><h2>محفوظاتي</h2></div>
+<div class="sv-add">
+<button class="btn" id="svSig" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-1 4-7 6-7s1 6 3 6 2-3 4-3 2 2 5 2"/><path d="M3 21h18"/></svg>توقيع جديد</button>
+<label class="btn" for="svImgFile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>صورة جديدة</label>
+<input class="vh" type="file" id="svImgFile" accept="image/*,application/pdf,.pdf">
+</div>
+<p class="empty" id="svEmpty">ما عندك شي محفوظ للحين. سوّ توقيعك، أو احفظ أي ستيكر من «اكتب ستيكر».</p>
+<div class="sv-grid" id="svList"></div>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(30,27,22,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{width:min(560px,100%);max-height:92svh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+@media(min-width:700px){.sheet{align-items:center}.sheet-in{border-radius:24px}}
+.sheet-in h2{margin:0;font-size:22px}
+.sheet-in p{margin:0}
+.sheet-in .x{position:absolute}
+.numl{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.numl li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.numl li::before{content:counter(s,arabic-indic);width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+.pv{background:var(--soft);border-radius:16px;padding:10px;display:flex;justify-content:center;max-height:28svh;overflow:hidden}
+.pv img{max-height:24svh;max-width:100%;background:#fff;image-rendering:pixelated;box-shadow:0 1px 3px rgba(60,40,20,.15)}
+.prog{position:fixed;inset:auto 0 0 0;z-index:45;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(60,40,20,.15);padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:10px}
+.prog .track{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}
+.prog .track i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+#sigCv{width:100%;height:auto;aspect-ratio:768/320;background:#fff;border:1px solid var(--line);border-radius:16px;touch-action:none;cursor:crosshair}
+.toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;font-size:16px}
+.toast.on{opacity:1}
+</style>
+<div class="sheet" id="iosSheet" role="dialog" aria-modal="true" aria-labelledby="iosT" hidden>
+<div class="sheet-in">
+<h2 id="iosT">جاهزة للطباعة</h2>
+<div class="pv"><img id="iosImg" alt="الصورة اللي بتنطبع"></div>
+<ol class="numl">
+<li><div><button class="primary" id="iosSave" type="button" style="width:100%">احفظ بالصور</button><p class="note" id="iosSaveNote">من القائمة اختار «حفظ الصورة».</p></div></li>
+<li><p>افتح تطبيق <b>Tiny Print</b> واختار الصورة.</p></li>
+<li><p>اضغط طباعة. خلاص.</p></li>
+</ol>
+<label class="chk" id="iosSplitRow"><input type="checkbox" id="iosSplit"> كل ستيكر صورة لحاله</label>
+<button class="btn" id="iosClose" type="button">سكّر</button>
+</div>
+</div>
+
+<div class="sheet" id="btSheet" role="dialog" aria-modal="true" aria-labelledby="btT" hidden>
+<div class="sheet-in">
+<h2 id="btT">وصّل الطابعة</h2>
+<ol class="numl"><li><p>شغّل الطابعة وقرّبها.</p></li><li><p>اضغط الزر تحت واختار اسمها من القائمة (مثل X6).</p></li></ol>
+<button class="primary" id="btConnect" type="button">اختار الطابعة</button>
+<button class="btn" id="btSaveInstead" type="button">لا، احفظها صورة بدال</button>
+<button class="btn" id="btClose" type="button">سكّر</button>
+</div>
+</div>
+
+<div class="sheet" id="infoSheet" role="dialog" aria-modal="true" aria-labelledby="infoT" hidden>
+<div class="sheet-in">
+<h2 id="infoT">الطابعة</h2>
+<p id="infoTxt"></p>
+<button class="btn" id="infoClose" type="button">تمام</button>
+</div>
+</div>
+
+<div class="prog" id="prnProg" role="status" hidden>
+<div class="row" style="justify-content:space-between"><b id="prnLabel">يطبع…</b><button class="btn dark" id="prnCancel" type="button">إلغاء</button></div>
+<div class="track"><i id="prnBar"></i></div>
+</div>
+
+<div class="sheet" id="sigDlg" role="dialog" aria-modal="true" aria-labelledby="sigT" hidden>
+<div class="sheet-in">
+<h2 id="sigT">وقّع هني</h2>
+<canvas id="sigCv" width="768" height="320" aria-label="لوحة التوقيع"></canvas>
+<label class="rng" style="margin:0">سمك القلم <input type="range" id="sigW" min="4" max="24" value="10"></label>
+<div class="row"><button class="primary" id="sigSave" type="button" style="flex:1">احفظ التوقيع</button><button class="btn" id="sigUndo" type="button">تراجع</button><button class="btn" id="sigClear" type="button">امسح</button></div>
+<button class="btn" id="sigClose" type="button">سكّر</button>
+</div>
+</div>
+
+<div class="sheet" id="askDlg" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
+<form class="sheet-in" id="askForm">
+<h2 id="askTitle"></h2>
+<input id="askIn" maxlength="40" autocomplete="off" style="min-height:52px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:18px" aria-labelledby="askTitle">
+<div class="row"><button class="primary" id="askOk" type="submit" style="flex:1">احفظ</button><button class="btn" id="askNo" type="button">إلغاء</button></div>
+</form>
+</div>
+
+<div class="sheet" id="pasteDlg" role="dialog" aria-modal="true" aria-labelledby="pasteT" hidden>
+<div class="sheet-in">
+<h2 id="pasteT">الصق نص الخطبة</h2>
+<textarea id="pasteIn" dir="rtl" style="min-height:40svh;font-family:'Amiri',serif" aria-labelledby="pasteT"></textarea>
+<div class="row"><button class="primary" id="pasteOk" type="button" style="flex:1">تمام</button><button class="btn" id="pasteNo" type="button">إلغاء</button></div>
+</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="core.js"></script>
+<script src="printer.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="pdftools.js"></script>
+<script src="docx.js"></script>
+<script src="editor.js"></script>
+<script src="saved.js"></script>
+<script src="khutba.js"></script>
+<script>{try{window.Hibr.route()}catch(e){}}</script>
+</body>
+</html>
